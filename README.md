@@ -58,7 +58,6 @@ module "tf_state" {
 
 ```
 
----
 
 ### 2. `terraform-aws-iam-oidc-baseline/README.md`
 
@@ -130,7 +129,6 @@ module "iam_oidc_baseline" {
 
 ```
 
----
 
 ### 3. `terraform-aws-vpc-baseline/README.md`
 
@@ -201,7 +199,7 @@ module "vpc_baseline" {
 
 ```
 
----
+
 
 ### 4. `terraform-aws-data-layer/README.md`
 
@@ -276,7 +274,7 @@ module "data_layer" {
 
 ```
 
----
+
 
 ### 5. `terraform-aws-eks-platform/README.md`
 
@@ -354,7 +352,7 @@ module "eks_platform" {
 
 ```
 
----
+
 
 ### 6. `terraform-aws-edge-and-serverless/README.md`
 
