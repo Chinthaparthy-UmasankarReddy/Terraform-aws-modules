@@ -79,7 +79,7 @@ jobs:
           tflint_version: ${{ env.TFLINT_VERSION }}
 
       - name: Setup Trivy
-        uses: aquasecurity/setup-trivy@v0.2.2
+        uses: aquasecurity/setup-trivy@v0.3.1
         with:
           version: ${{ env.TRIVY_VERSION }}
           cache: true

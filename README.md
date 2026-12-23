@@ -5,6 +5,7 @@
 
 Provisions a KMS customer-managed key (CMK) and a hardened, versioned S3 bucket for Terraform remote state using **S3-native lockfiles (`use_lockfile = true`)** on Terraform 1.10+.
 
+```
 ## Requirements
 
 | Name | Version |
