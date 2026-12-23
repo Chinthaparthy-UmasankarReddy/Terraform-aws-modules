@@ -52,8 +52,8 @@ jobs:
     env:
       MODULE_DIR: ${{ matrix.module }}
       EXAMPLE_DIR: ${{ matrix.module }}/examples/complete
-      TRIVY_CACHE_DIR: ${{ runner.temp }}/trivy-cache
-      TMPDIR: ${{ runner.temp }}
+      # TRIVY_CACHE_DIR: ${{ runner.temp }}/trivy-cache
+      # TMPDIR: ${{ runner.temp }}
 
     steps:
       - name: Checkout repository

@@ -1,7 +1,3 @@
-Here are ready-to-commit `README.md` files for all six modules listed in your prompt—covering requirements, inputs/outputs, `examples/complete` usage with `terraform.tfvars`, and operational/security notes matched to the implementations in this thread.
-
----
-
 ### 1. `terraform-aws-bootstrap-state/README.md`
 
 ```markdown
@@ -12,7 +8,7 @@ Provisions a KMS customer-managed key (CMK) and a hardened, versioned S3 bucket 
 ## Requirements
 
 | Name | Version |
-| :--- | :--- |
+| --- | --- |
 | terraform | `>= 1.10.0` |
 | aws | `~> 6.0` |
 
