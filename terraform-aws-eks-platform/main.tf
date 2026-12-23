@@ -16,8 +16,8 @@ module "eks" {
   enable_cluster_creator_admin_permissions = false
   access_entries                           = local.formatted_access_entries
 
-  enabled_log_types              = var.enabled_log_types
-  cloudwatch_log_group_kms_key_id = var.kms_key_arn
+  enabled_log_types                      = var.enabled_log_types
+  cloudwatch_log_group_kms_key_id        = var.kms_key_arn
   cloudwatch_log_group_retention_in_days = 90
 
   encryption_config = {

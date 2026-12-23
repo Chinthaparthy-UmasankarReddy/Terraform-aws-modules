@@ -41,14 +41,14 @@ variable "terraform_state_kms_key_arn" {
 variable "terraform_roles" {
   description = "Map of Terraform CI/CD roles to provision. Keys are logical role names (e.g., plan-dev, apply-prod)."
   type = map(object({
-    description              = string
-    subject_claims           = list(string) # e.g., ["repo:org/repo:environment:prod"] or immutable "repo:org@123/repo@456:ref:refs/heads/main"
-    max_session_duration     = optional(number, 3600)
-    allow_state_write        = optional(bool, false)
-    state_key_prefixes       = optional(list(string), ["*"])
-    read_only_policy_arns    = optional(list(string), [])
-    custom_policy_jsons      = optional(map(string), {})
-    enable_sts_caller_check  = optional(bool, true)
+    description             = string
+    subject_claims          = list(string) # e.g., ["repo:org/repo:environment:prod"] or immutable "repo:org@123/repo@456:ref:refs/heads/main"
+    max_session_duration    = optional(number, 3600)
+    allow_state_write       = optional(bool, false)
+    state_key_prefixes      = optional(list(string), ["*"])
+    read_only_policy_arns   = optional(list(string), [])
+    custom_policy_jsons     = optional(map(string), {})
+    enable_sts_caller_check = optional(bool, true)
   }))
 
   validation {

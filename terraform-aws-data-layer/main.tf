@@ -75,14 +75,14 @@ resource "aws_rds_cluster" "this" {
 resource "aws_rds_cluster_instance" "this" {
   count = var.instance_count
 
-  identifier                   = "${var.cluster_identifier}-${count.index + 1}"
-  cluster_identifier           = aws_rds_cluster.this.id
-  instance_class               = var.instance_class
-  engine                       = aws_rds_cluster.this.engine
-  engine_version               = aws_rds_cluster.this.engine_version
-  publicly_accessible          = false
-  db_subnet_group_name         = aws_db_subnet_group.this.name
-  performance_insights_enabled = true
+  identifier                      = "${var.cluster_identifier}-${count.index + 1}"
+  cluster_identifier              = aws_rds_cluster.this.id
+  instance_class                  = var.instance_class
+  engine                          = aws_rds_cluster.this.engine
+  engine_version                  = aws_rds_cluster.this.engine_version
+  publicly_accessible             = false
+  db_subnet_group_name            = aws_db_subnet_group.this.name
+  performance_insights_enabled    = true
   performance_insights_kms_key_id = var.kms_key_arn
 
   tags = merge(local.common_tags, {

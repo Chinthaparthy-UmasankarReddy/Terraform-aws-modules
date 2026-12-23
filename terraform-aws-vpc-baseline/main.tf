@@ -115,7 +115,7 @@ resource "aws_route_table" "private" {
 resource "aws_route" "private_nat" {
   for_each = var.nat_gateway_mode == "none" ? {} : local.private_subnets
 
-  route_table_id = aws_route_table.private[each.key].id
+  route_table_id         = aws_route_table.private[each.key].id
   destination_cidr_block = "0.0.0.0/0"
   nat_gateway_id = (
     var.nat_gateway_mode == "per_az"
@@ -208,9 +208,9 @@ data "aws_iam_policy_document" "flow_logs_assume" {
       test     = "ArnLike"
       variable = "aws:SourceArn"
       values = [
-  "arn:${data.aws_partition.current.partition}:ec2:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:vpc-flow-logs/*"
-]
- #values   = ["arn:${data.aws_region.current.partition}:ec2:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:vpc-flow-logs/*"]
+        "arn:${data.aws_partition.current.partition}:ec2:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:vpc-flow-logs/*"
+      ]
+      #values   = ["arn:${data.aws_region.current.partition}:ec2:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:vpc-flow-logs/*"]
     }
   }
 }
