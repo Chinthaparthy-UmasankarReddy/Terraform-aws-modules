@@ -1,0 +1,163 @@
+name: Terraform Modules CI & DevSecOps
+
+on:
+  pull_request:
+    branches: [dev, stage, main]
+    paths:
+      - "terraform-aws-*/**"
+      - ".github/workflows/terraform-modules-ci.yml"
+      - ".tflint.hcl"
+      - ".checkov.yaml"
+  push:
+    branches: [dev, stage, main]
+    paths:
+      - "terraform-aws-*/**"
+      - ".github/workflows/terraform-modules-ci.yml"
+      - ".tflint.hcl"
+      - ".checkov.yaml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # Required only if assuming AWS credentials via OIDC
+
+concurrency:
+  group: tf-modules-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TF_VERSION: "1.10.5"
+  TFLINT_VERSION: "0.55.0"
+  TRIVY_VERSION: "0.58.1"
+  CHECKOV_VERSION: "3.2.340"
+  AWS_REGION: "ap-south-1"
+  TF_IN_AUTOMATION: "true"
+  TF_INPUT: "false"
+
+jobs:
+  validate-and-scan:
+    name: Validate & Scan (${{ matrix.module }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        module:
+          - terraform-aws-bootstrap-state
+          - terraform-aws-iam-oidc-baseline
+          - terraform-aws-vpc-baseline
+          - terraform-aws-data-layer
+          - terraform-aws-eks-platform
+          - terraform-aws-edge-and-serverless
+
+    env:
+      MODULE_DIR: ${{ matrix.module }}
+      EXAMPLE_DIR: ${{ matrix.module }}/examples/complete
+      TRIVY_CACHE_DIR: ${{ runner.temp }}/trivy-cache
+      TMPDIR: ${{ runner.temp }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials via OIDC (optional)
+        if: ${{ vars.AWS_TF_CI_ROLE_ARN != '' }}
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_TF_CI_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+          role-session-name: tf-modules-ci-${{ matrix.module }}-${{ github.run_id }}
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: true
+
+      - name: Setup TFLint
+        uses: terraform-linters/setup-tflint@v4
+        with:
+          tflint_version: ${{ env.TFLINT_VERSION }}
+
+      - name: Setup Trivy
+        uses: aquasecurity/setup-trivy@v0.2.2
+        with:
+          version: ${{ env.TRIVY_VERSION }}
+          cache: true
+
+      - name: Setup Python & Checkov
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Checkov
+        run: |
+          python -m pip install --upgrade pip
+          pip install --no-cache-dir "checkov==${CHECKOV_VERSION}"
+
+      - name: Terraform fmt check (module + example)
+        run: |
+          terraform fmt -check -recursive "${MODULE_DIR}"
+
+      - name: TFLint init & lint (module)
+        working-directory: ${{ env.MODULE_DIR }}
+        run: |
+          tflint --init --config "${{ github.workspace }}/.tflint.hcl"
+          tflint --config "${{ github.workspace }}/.tflint.hcl" --recursive --format compact
+
+      - name: Terraform init & validate (module)
+        working-directory: ${{ env.MODULE_DIR }}
+        run: |
+          terraform init -backend=false -input=false
+          terraform validate
+
+      - name: Terraform init & validate (examples/complete)
+        working-directory: ${{ env.EXAMPLE_DIR }}
+        run: |
+          terraform init -backend=false -input=false
+          terraform validate
+
+      - name: Checkov IaC security scan (SARIF report)
+        run: |
+          checkov \
+            --directory "${MODULE_DIR}" \
+            --framework terraform \
+            --soft-fail \
+            --compact \
+            --skip-check CKV_AWS_18,CKV_AWS_23,CKV_AWS_25 \
+            --output cli \
+            --output sarif \
+            --output-file-path "console,${RUNNER_TEMP}/checkov-${{ matrix.module }}.sarif"
+
+      - name: Checkov IaC security gate
+        run: |
+          checkov \
+            --directory "${MODULE_DIR}" \
+            --framework terraform \
+            --compact \
+            --skip-check CKV_AWS_18,CKV_AWS_23,CKV_AWS_25
+
+      - name: Trivy config scan (module)
+        run: |
+          trivy config \
+            --severity HIGH,CRITICAL \
+            --exit-code 1 \
+            --format table \
+            "${MODULE_DIR}"
+
+      - name: Upload Checkov SARIF report
+        if: always() && github.event_name != 'pull_request'
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: ${{ runner.temp }}/checkov-${{ matrix.module }}.sarif
+          category: checkov-${{ matrix.module }}
+
+  release-summary:
+    name: Verify All 6 Modules Passed
+    needs: validate-and-scan
+    if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirm release readiness
+        run: |
+          echo "All 6 reusable AWS Terraform modules passed fmt, tflint, validate, checkov, and trivy config on main."

@@ -1,0 +1,27 @@
+# Terraform caches, lockfiles, and build artifacts
+**/.terraform/
+**/.terraform.lock.hcl
+**/.build/
+*.zip
+
+# State files, backups, and saved plans (including numbered backups like terraform.tfstate.1797706083.backup)
+**/*.tfstate
+**/*.tfstate.*
+**/tfplan
+**/tfplan.*
+**/tfplan.json
+crash.log
+crash.*.log
+
+# Local overrides and sensitive variable files
+*.tfvars.json
+*.auto.tfvars
+*.auto.tfvars.json
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# OS / editor clutter
+.DS_Store
+Thumbs.db

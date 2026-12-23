@@ -1,0 +1,18 @@
+# Normalize text files to LF across WSL2/Linux and Windows checkouts
+* text=auto eol=lf
+
+# Keep Terraform, JSON, YAML, and Python files strictly LF
+*.tf text eol=lf
+*.tfvars text eol=lf
+*.hcl text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.zip binary
