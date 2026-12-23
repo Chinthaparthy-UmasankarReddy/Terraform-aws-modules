@@ -102,9 +102,19 @@ jobs:
 
       - name: TFLint init & lint (module)
         working-directory: ${{ env.MODULE_DIR }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           tflint --init --config "${{ github.workspace }}/.tflint.hcl"
           tflint --config "${{ github.workspace }}/.tflint.hcl" --recursive --format compact
+
+      - name: Cache TFLint plugins
+        uses: actions/cache@v4
+        with:
+          path: ~/.tflint.d
+          key: tflint-plugins-${{ runner.os }}-${{ hashFiles('.tflint.hcl') }}
+          restore-keys: |
+            tflint-plugins-${{ runner.os }}-
 
       - name: Terraform init & validate (module)
         working-directory: ${{ env.MODULE_DIR }}

@@ -1,8 +1,8 @@
-data "aws_caller_identity" "current" {}
+#data "aws_caller_identity" "current" {}
 data "aws_partition" "current" {}
 
 locals {
-  account_id = data.aws_caller_identity.current.account_id
+  #account_id = data.aws_caller_identity.current.account_id
   partition  = data.aws_partition.current.partition
   oidc_url   = "https://token.actions.githubusercontent.com"
 
