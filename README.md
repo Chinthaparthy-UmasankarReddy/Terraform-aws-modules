@@ -56,10 +56,11 @@ module "tf_state" {
 * **Bootstrap migration:** Apply `examples/complete` with local state first, rename `backend.tf.example` to `backend.tf`, and run `terraform init -migrate-state`.
 * **Bucket policy guard:** When `allowed_principal_arns` is non-empty, `.tflock` object deletion is scoped strictly to `*.tflock` keys.
 
-```
 
+---
 
 ### 2. `terraform-aws-iam-oidc-baseline/README.md`
+
 
 ```markdown
 # terraform-aws-iam-oidc-baseline
@@ -67,6 +68,7 @@ module "tf_state" {
 Configures the GitHub Actions OIDC provider (or reuses an existing one) and provisions least-privilege Terraform CI/CD execution roles with optional permission boundaries and scoped S3/KMS state access.
 
 ```
+
 ## Requirements
 
 | Name | Version |
@@ -127,8 +129,7 @@ module "iam_oidc_baseline" {
 * **Existing OIDC provider (`409` conflicts):** Set `create_oidc_provider = false` and pass `oidc_provider_arn`, or import an existing provider into state instead of recreating it.
 * **Subject claims:** Bind `apply` roles to protected GitHub environments and verify immutable vs. classic `sub` claims for newer/renamed repositories.
 
-```
-
+---
 
 ### 3. `terraform-aws-vpc-baseline/README.md`
 
@@ -197,8 +198,8 @@ module "vpc_baseline" {
 
 * **KMS policy for CloudWatch Logs:** Ensure `flow_logs_kms_key_arn` permits `logs.<region>.amazonaws.com` to encrypt/decrypt log groups in the target region.
 
-```
 
+---
 
 
 ### 4. `terraform-aws-data-layer/README.md`
@@ -272,8 +273,8 @@ module "data_layer" {
 * **Secrets population:** `extra_secret_names` creates containers only; populate application credentials via rotation pipelines or External Secrets Operator.
 * **KMS permissions:** Grant `rds.amazonaws.com` and `secretsmanager.amazonaws.com` access in the KMS key policy before applying.
 
-```
 
+---
 
 
 ### 5. `terraform-aws-eks-platform/README.md`
@@ -350,9 +351,8 @@ module "eks_platform" {
 
 * **Cluster creator admin permissions:** Disabled by default (`enable_cluster_creator_admin_permissions = false`); supply explicit `access_entries` for CI/CD and platform admins.
 
-```
 
-
+---
 
 ### 6. `terraform-aws-edge-and-serverless/README.md`
 
