@@ -19,6 +19,7 @@ on:
 
 permissions:
   contents: read
+  security-events: write
   id-token: write # Required only if assuming AWS credentials via OIDC
 
 concurrency:
@@ -146,8 +147,8 @@ jobs:
             "${MODULE_DIR}"
 
       - name: Upload Checkov SARIF report
-        if: always() && github.event_name != 'pull_request'
-        uses: github/codeql-action/upload-sarif@v3
+        if: always() && github.event_name != 'pull_request' && hashFiles(format('{0}/checkov-{1}.sarif', runner.temp, matrix.module)) != ''
+        uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: ${{ runner.temp }}/checkov-${{ matrix.module }}.sarif
           category: checkov-${{ matrix.module }}
