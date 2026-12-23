@@ -1,8 +1,64 @@
+# # --- KMS Key (CMK) for State Encryption ---
+# resource "aws_kms_key" "state" {
+#   description             = "KMS key for encrypting Terraform remote state in ${var.bucket_name}"
+#   deletion_window_in_days = 30
+#   enable_key_rotation     = true
+#   tags                    = local.common_tags
+# }
+
+# resource "aws_kms_alias" "state" {
+#   name          = "alias/${var.kms_alias_name}"
+#   target_key_id = aws_kms_key.state.key_id
+  
+# }
+
+data "aws_caller_identity" "current" {}
+data "aws_partition" "current" {}
+
+data "aws_iam_policy_document" "kms_state" {
+  statement {
+    sid       = "EnableRootAccountAdministration"
+    effect    = "Allow"
+    actions   = ["kms:*"]
+    resources = ["*"]
+
+    principals {
+      type        = "AWS"
+      identifiers = ["arn:${data.aws_partition.current.partition}:iam::${data.aws_caller_identity.current.account_id}:root"]
+    }
+  }
+
+  statement {
+    sid       = "AllowS3StateEncryption"
+    effect    = "Allow"
+    actions   = [
+      "kms:Encrypt",
+      "kms:Decrypt",
+      "kms:ReEncrypt*",
+      "kms:GenerateDataKey*",
+      "kms:DescribeKey"
+    ]
+    resources = ["*"]
+
+    principals {
+      type        = "Service"
+      identifiers = ["s3.amazonaws.com"]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "aws:SourceAccount"
+      values   = [data.aws_caller_identity.current.account_id]
+    }
+  }
+}
+
 # --- KMS Key (CMK) for State Encryption ---
 resource "aws_kms_key" "state" {
   description             = "KMS key for encrypting Terraform remote state in ${var.bucket_name}"
   deletion_window_in_days = 30
   enable_key_rotation     = true
+  policy                  = data.aws_iam_policy_document.kms_state.json
   tags                    = local.common_tags
 }
 
@@ -156,3 +212,4 @@ resource "aws_s3_bucket_policy" "state" {
   bucket = aws_s3_bucket.state.id
   policy = data.aws_iam_policy_document.state.json
 }
+
