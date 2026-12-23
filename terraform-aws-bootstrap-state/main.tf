@@ -9,7 +9,7 @@
 # resource "aws_kms_alias" "state" {
 #   name          = "alias/${var.kms_alias_name}"
 #   target_key_id = aws_kms_key.state.key_id
-  
+
 # }
 
 data "aws_caller_identity" "current" {}
@@ -29,9 +29,9 @@ data "aws_iam_policy_document" "kms_state" {
   }
 
   statement {
-    sid       = "AllowS3StateEncryption"
-    effect    = "Allow"
-    actions   = [
+    sid    = "AllowS3StateEncryption"
+    effect = "Allow"
+    actions = [
       "kms:Encrypt",
       "kms:Decrypt",
       "kms:ReEncrypt*",
