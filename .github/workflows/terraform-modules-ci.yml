@@ -27,7 +27,7 @@ concurrency:
 
 env:
   TF_VERSION: "1.10.5"
-  TFLINT_VERSION: "0.55.0"
+  TFLINT_VERSION: "v0.66.0"
   TRIVY_VERSION: "0.58.1"
   CHECKOV_VERSION: "3.2.340"
   AWS_REGION: "ap-south-1"

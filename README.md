@@ -67,6 +67,7 @@ module "tf_state" {
 
 Configures the GitHub Actions OIDC provider (or reuses an existing one) and provisions least-privilege Terraform CI/CD execution roles with optional permission boundaries and scoped S3/KMS state access.
 
+```
 ## Requirements
 
 | Name | Version |
@@ -137,7 +138,7 @@ module "iam_oidc_baseline" {
 # terraform-aws-vpc-baseline
 
 Provisions a multi-AZ VPC with deterministic `cidrsubnet`-allocated public, private, and isolated database subnets, configurable NAT gateways (`none`, `single`, `per_az`), EKS/ALB discovery tags, and KMS-encrypted CloudWatch VPC Flow Logs.
-
+```
 ## Requirements
 
 | Name | Version |
@@ -208,7 +209,7 @@ module "vpc_baseline" {
 # terraform-aws-data-layer
 
 Provisions an encrypted Aurora PostgreSQL cluster in isolated database subnets, RDS-managed master credentials (`manage_master_user_password`), TLS enforcement (`rds.force_ssl`), security group ingress from approved callers, and optional Secrets Manager containers.
-
+```
 ## Requirements
 
 | Name | Version |
@@ -283,7 +284,7 @@ module "data_layer" {
 # terraform-aws-eks-platform
 
 Wraps `terraform-aws-modules/eks/aws` with KMS envelope encryption, CloudWatch control-plane logging, explicit EKS Access Entries, IRSA enabled, core add-ons (`coredns`, `eks-pod-identity-agent`, `kube-proxy`, `vpc-cni`), GP3 encrypted managed node groups, and Pod Identity associations.
-
+```
 ## Requirements
 
 | Name | Version |
@@ -362,6 +363,7 @@ module "eks_platform" {
 
 Provisions DNS-validated ACM certificates (with optional Route 53 validation records) and standardized AWS Lambda functions using `archive_file` zip packaging or pre-built S3 artifacts, KMS-encrypted CloudWatch log groups, X-Ray active tracing, least-privilege IAM policies, and optional VPC attachment.
 
+```
 ## Requirements
 
 | Name | Version |
